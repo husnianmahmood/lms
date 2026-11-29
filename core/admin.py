@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User
+from .models import Course, Lesson, User
 
 
 @admin.register(User)
@@ -28,3 +28,18 @@ class CustomUserAdmin(UserAdmin):
     add_fieldsets = UserAdmin.add_fieldsets + (
         ("LMS Role", {"fields": ("role",)}),
     )
+
+
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ("title", "instructor", "is_published", "created_at")
+    list_filter = ("is_published", "instructor")
+    search_fields = ("title", "description")
+
+
+@admin.register(Lesson)
+class LessonAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "order", "created_at")
+    list_filter = ("course",)
+    search_fields = ("title", "content")
+    ordering = ("course", "order")

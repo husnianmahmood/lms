@@ -12,6 +12,10 @@ from .serializers import CourseSerializer
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 
+from .models import Lesson
+from .permissions import LessonPermission
+from .serializers import LessonSerializer
+
 # Create your views here.
 
 @api_view(['GET'])
@@ -95,6 +99,57 @@ def course_detail_view(request, pk):
 
     serializer = CourseSerializer(
         course, data=request.data, partial=(request.method == "PATCH")
+    )
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(serializer.data)
+
+
+
+@api_view(["GET", "POST"])
+@permission_classes([LessonPermission])
+def lesson_list_create_view(request, course_id):
+    course = get_object_or_404(visible_courses(request.user), pk=course_id)
+
+    if request.method == "GET":
+        serializer = LessonSerializer(course.lessons.all(), many=True)
+        return Response(serializer.data)
+
+    # POST: only an admin or the owner of this course may add lessons
+    if not LessonPermission().has_object_permission(request, None, course):
+        return Response(
+            {"detail": "You do not have permission to add lessons to this course."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    serializer = LessonSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save(course=course)
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET", "PUT", "PATCH", "DELETE"])
+@permission_classes([LessonPermission])
+def lesson_detail_view(request, pk):
+    lessons = Lesson.objects.filter(course__in=visible_courses(request.user))
+    lesson = get_object_or_404(lessons, pk=pk)
+
+    if request.method == "GET":
+        return Response(LessonSerializer(lesson).data)
+
+    # PUT, PATCH, DELETE: object permission must be checked by hand
+    if not LessonPermission().has_object_permission(request, None, lesson):
+        return Response(
+            {"detail": "You do not have permission to modify this lesson."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if request.method == "DELETE":
+        lesson.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    serializer = LessonSerializer(
+        lesson, data=request.data, partial=(request.method == "PATCH")
     )
     serializer.is_valid(raise_exception=True)
     serializer.save()
