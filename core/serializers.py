@@ -1,3 +1,4 @@
+
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from rest_framework import serializers
 from .models import Course, Lesson
@@ -31,7 +32,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(**validated_data)
 
 
-
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(
@@ -46,27 +46,35 @@ class LoginSerializer(serializers.Serializer):
             username=attrs["username"],
             password=attrs["password"],
         )
+
         if user is None:
             raise serializers.ValidationError(
-                "Invalid username or password.", code="authorization"
+                "Invalid username or password.",
+                code="authorization"
             )
+
         attrs["user"] = user
         return attrs
-
-
 
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email", "first_name", "last_name", "role"]
+        fields = [
+            "id",
+            "username",
+            "email",
+            "first_name",
+            "last_name",
+            "role"
+        ]
         read_only_fields = fields
-
 
 
 class CourseSerializer(serializers.ModelSerializer):
     instructor_username = serializers.CharField(
-        source="instructor.username", read_only=True
+        source="instructor.username",
+        read_only=True
     )
 
     class Meta:
@@ -81,7 +89,12 @@ class CourseSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "instructor", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "instructor",
+            "created_at",
+            "updated_at"
+        ]
 
 
 class LessonSerializer(serializers.ModelSerializer):
@@ -96,6 +109,46 @@ class LessonSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "course", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "course",
+            "created_at",
+            "updated_at"
+        ]
 
-        
+    def validate(self, attrs):
+        if self.instance is not None:
+            # Update: use the lesson's existing course
+            course = self.instance.course
+
+            if "order" not in attrs:
+                return attrs
+
+            order = attrs["order"]
+
+        else:
+            # Create: course comes from serializer context
+            course = self.context["course"]
+            order = attrs.get(
+                "order",
+                Lesson._meta.get_field("order").default
+            )
+
+        # Check whether another lesson uses the same order
+        clash = Lesson.objects.filter(
+            course=course,
+            order=order
+        )
+
+        if self.instance is not None:
+            clash = clash.exclude(pk=self.instance.pk)
+
+        if clash.exists():
+            raise serializers.ValidationError({
+                "order": (
+                    f"Another lesson in this course already uses "
+                    f"order {order}."
+                )
+            })
+
+        return attrs

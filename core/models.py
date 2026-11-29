@@ -52,6 +52,12 @@ class Lesson(models.Model):
 
     class Meta:
         ordering = ["order", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course", "order"],
+                name="unique_lesson_order_per_course",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.course.title}: {self.title}"

@@ -122,7 +122,7 @@ def lesson_list_create_view(request, course_id):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    serializer = LessonSerializer(data=request.data)
+    serializer = LessonSerializer(data=request.data, context={"course": course})
     serializer.is_valid(raise_exception=True)
     serializer.save(course=course)
     return Response(serializer.data, status=status.HTTP_201_CREATED)
