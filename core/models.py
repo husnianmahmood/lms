@@ -23,9 +23,10 @@ class Course(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     instructor = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="courses",
+    settings.AUTH_USER_MODEL,
+    on_delete=models.PROTECT,
+    related_name="courses",
+    limit_choices_to={"role__in": [User.Role.ADMIN, User.Role.INSTRUCTOR]},
     )
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
