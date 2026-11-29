@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from rest_framework import serializers
+from .models import User, Course
 
 User = get_user_model()
 
@@ -60,3 +61,25 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "username", "email", "first_name", "last_name", "role"]
         read_only_fields = fields
+
+
+
+class CourseSerializer(serializers.ModelSerializer):
+    instructor_username = serializers.CharField(
+        source="instructor.username", read_only=True
+    )
+
+    class Meta:
+        model = Course
+        fields = [
+            "id",
+            "title",
+            "description",
+            "instructor",
+            "instructor_username",
+            "is_published",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "instructor", "created_at", "updated_at"]
+        
