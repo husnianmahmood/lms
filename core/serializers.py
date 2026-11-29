@@ -1,7 +1,8 @@
 
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from rest_framework import serializers
-from .models import Course, Lesson
+from .models import Course, Lesson, Enrollment
+
 
 User = get_user_model()
 
@@ -152,3 +153,10 @@ class LessonSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Enrollment
+        fields = ["id", "student", "course", "enrolled_at"]
+        read_only_fields = ["id", "student", "course", "enrolled_at"]

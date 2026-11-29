@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Course, Lesson, User
+from .models import Course, Lesson, User, Enrollment
 
 
 @admin.register(User)
@@ -43,3 +43,10 @@ class LessonAdmin(admin.ModelAdmin):
     list_filter = ("course",)
     search_fields = ("title", "content")
     ordering = ("course", "order")
+
+
+@admin.register(Enrollment)
+class EnrollmentAdmin(admin.ModelAdmin):
+    list_display = ("id", "student", "course", "enrolled_at")
+    list_filter = ("course",)
+    search_fields = ("student__username", "course__title")
