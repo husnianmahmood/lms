@@ -13,4 +13,11 @@ urlpatterns = [
     path("lessons/<int:pk>/", views.lesson_detail_view, name="lesson-detail"),
     path("courses/<int:course_id>/enroll/", views.course_enroll_view, name="course-enroll"),
     path("enrollments/", views.enrollment_list_view, name="enrollment-list"),
+    path("courses/<int:course_id>/quizzes/", views.quiz_list_create_view),
+    path("quizzes/<int:pk>/", views.quiz_detail_view),
+    path("quizzes/<int:quiz_id>/questions/", views.question_create_view),
+    path("questions/<int:pk>/", views.question_detail_view),
+    path("quizzes/<int:pk>/submit/", views.quiz_submit_view),
+    path("quizzes/<int:pk>/result/", views.quiz_result_view),
+    path("quizzes/<int:pk>/attempts/", views.quiz_attempts_view),
 ]

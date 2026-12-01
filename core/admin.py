@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Course, Lesson, User, Enrollment
+from .models import Course, Lesson, User, Enrollment, Quiz, Question, Option
 
 
 @admin.register(User)
@@ -50,3 +50,22 @@ class EnrollmentAdmin(admin.ModelAdmin):
     list_display = ("id", "student", "course", "enrolled_at")
     list_filter = ("course",)
     search_fields = ("student__username", "course__title")
+
+
+@admin.register(Quiz)
+class QuizAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "is_published", "created_at")
+    list_filter = ("is_published", "course")
+    search_fields = ("title",)
+
+
+class OptionInline(admin.TabularInline):
+    model = Option
+    extra = 4
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ("text", "quiz", "order")
+    list_filter = ("quiz",)
+    inlines = [OptionInline]
