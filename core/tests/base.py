@@ -3,7 +3,7 @@ from django.test import override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
-from core.models import Course
+from core.models import Course, Option, Question, Quiz
 
 User = get_user_model()
 
@@ -35,3 +35,20 @@ class BaseAPITestCase(APITestCase):
             instructor=instructor,
             is_published=published,
         )
+    @classmethod
+    def make_quiz(cls, course, title="Quiz", published=False):
+        return Quiz.objects.create(
+            course=course, title=title, description="", is_published=published
+        )
+    @classmethod
+    def make_question(cls, quiz, text="Question", order=1, correct=0, n_options=3):
+        question = Question.objects.create(quiz=quiz, text=text, order=order)
+        options = [
+            Option.objects.create(
+                question=question,
+                text=f"{text} option {i}",
+                is_correct=(i == correct),
+            )
+            for i in range(n_options)
+        ]
+        return question, options
