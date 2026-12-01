@@ -1,14 +1,15 @@
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
-from django.test import override_settings
+
+from core.models import Course
 
 User = get_user_model()
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class BaseAPITestCase(APITestCase):
-
     @classmethod
     def setUpTestData(cls):
         cls.admin = User.objects.create_user("t_admin", password="pass12345", role="admin")
@@ -16,7 +17,6 @@ class BaseAPITestCase(APITestCase):
         cls.other_instructor = User.objects.create_user("t_inst2", password="pass12345", role="instructor")
         cls.student = User.objects.create_user("t_student", password="pass12345", role="student")
         cls.other_student = User.objects.create_user("t_student2", password="pass12345", role="student")
-
         for user in (cls.admin, cls.owner, cls.other_instructor, cls.student, cls.other_student):
             Token.objects.create(user=user)
 
@@ -26,3 +26,12 @@ class BaseAPITestCase(APITestCase):
 
     def logout_client(self):
         self.client.credentials()
+
+    @classmethod
+    def make_course(cls, instructor, title="Course", published=False):
+        return Course.objects.create(
+            title=title,
+            description="desc",
+            instructor=instructor,
+            is_published=published,
+        )
