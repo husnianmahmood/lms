@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="page-title">Courses</h1>
+
+    {% if courses %}
+      <div class="cards">
+        {% for course in courses %}
+          <div class="card">
+            <h3>{{ course.title }}</h3>
+            <p class="item-meta">By {{ course.instructor.username }}</p>
+            <p>{{ course.description|truncatechars:110 }}</p>
+            <p>
+              {% if not course.is_published %}<span class="badge">Draft</span>{% endif %}
+              {% if course.id in enrolled_ids %}<span class="badge badge-ok">Enrolled</span>{% endif %}
+            </p>
+            <a class="btn btn-primary btn-small" href="{% url 'web:course_detail' course.id %}">View course</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No courses are available yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -16,6 +16,7 @@
       <nav class="nav-links">
         {% if user.is_authenticated %}
           <a href="{% url 'web:dashboard' %}">Dashboard</a>
+          <a href="{% url 'web:course_list' %}">Courses</a>
           <span>{{ user.username }}</span>
           <form method="post" action="{% url 'web:logout' %}">
             {% csrf_token %}

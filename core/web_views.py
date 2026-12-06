@@ -1,8 +1,9 @@
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .forms import RegisterForm
@@ -79,3 +80,66 @@ def dashboard_view(request):
         }
 
     return render(request, "dashboard.html", context)
+
+
+
+@login_required
+def course_list_view(request):
+    courses = visible_courses(request.user).select_related("instructor")
+    enrolled_ids = set()
+    if request.user.role == "student":
+        enrolled_ids = set(
+            Enrollment.objects.filter(student=request.user)
+            .values_list("course_id", flat=True)
+        )
+    return render(
+        request,
+        "course_list.html",
+        {"courses": courses, "enrolled_ids": enrolled_ids},
+    )
+
+
+@login_required
+def course_detail_view(request, pk):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    is_student = request.user.role == "student"
+    is_enrolled = is_student and Enrollment.objects.filter(
+        student=request.user, course=course
+    ).exists()
+    return render(
+        request,
+        "course_detail.html",
+        {"course": course, "is_student": is_student, "is_enrolled": is_enrolled},
+    )
+
+
+@login_required
+@require_POST
+def course_enroll_view(request, pk):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    if request.user.role != "student":
+        raise PermissionDenied("Only students can enroll in courses.")
+    _, created = Enrollment.objects.get_or_create(
+        student=request.user, course=course
+    )
+    if created:
+        messages.success(request, "You are now enrolled in " + course.title + ".")
+    else:
+        messages.info(request, "You are already enrolled in this course.")
+    return redirect("web:course_detail", pk=course.pk)
+
+
+@login_required
+@require_POST
+def course_unenroll_view(request, pk):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    if request.user.role != "student":
+        raise PermissionDenied("Only students can unenroll from courses.")
+    deleted, _ = Enrollment.objects.filter(
+        student=request.user, course=course
+    ).delete()
+    if deleted:
+        messages.success(request, "You have left " + course.title + ".")
+    else:
+        messages.info(request, "You were not enrolled in this course.")
+    return redirect("web:course_detail", pk=course.pk)

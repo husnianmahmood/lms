@@ -267,3 +267,14 @@ a { color: var(--navy-deep); }
   padding: 20px;
   text-align: center;
 }
+
+
+
+
+/* ===== 12. Course pages ===== */
+.btn-small { padding: 6px 18px; font-size: 0.95rem; }
+.btn-danger { background: transparent; color: #b3261e; border-color: #b3261e; }
+.btn-danger:hover { background: #b3261e; color: var(--white); }
+.inline-form { display: inline; margin: 0; }
+.item-title { text-decoration: none; }
+a.item-title:hover { text-decoration: underline; }

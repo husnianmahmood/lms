@@ -9,5 +9,9 @@ urlpatterns = [
     path("login/", web_views.login_view, name="login"),
     path("register/", web_views.register_view, name="register"),
     path("logout/", web_views.logout_view, name="logout"),
-        path("dashboard/", web_views.dashboard_view, name="dashboard"),
+    path("dashboard/", web_views.dashboard_view, name="dashboard"),
+    path("courses/", web_views.course_list_view, name="course_list"),
+    path("courses/<int:pk>/", web_views.course_detail_view, name="course_detail"),
+    path("courses/<int:pk>/enroll/", web_views.course_enroll_view, name="course_enroll"),
+    path("courses/<int:pk>/unenroll/", web_views.course_unenroll_view, name="course_unenroll"),
 ]

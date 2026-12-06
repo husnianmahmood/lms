@@ -14,7 +14,7 @@
         <ul class="item-list">
           {% for enrollment in enrollments %}
             <li class="item">
-              <span class="item-title">{{ enrollment.course.title }}</span>
+              <a class="item-title" href="{% url 'web:course_detail' enrollment.course.id %}">{{ enrollment.course.title }}</a>
               <span class="item-meta">Enrolled {{ enrollment.enrolled_at|date:"d M Y" }}</span>
             </li>
           {% endfor %}
@@ -29,7 +29,7 @@
         <ul class="item-list">
           {% for course in courses %}
             <li class="item">
-              <span class="item-title">{{ course.title }}</span>
+              <a class="item-title" href="{% url 'web:course_detail' course.id %}">{{ course.title }}</a>
               {% if course.is_published %}
                 <span class="badge badge-ok">Published</span>
               {% else %}
