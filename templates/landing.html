@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <p class="hero-label">Learning Management System</p>
+    <h1 class="hero-name">Husnain Mahmood</h1>
+    <p class="hero-subtitle">Software Engineering Student | Python &amp; Django Developer</p>
+    <p class="hero-text">
+      A Django + REST Framework Learning Management System with courses,
+      lessons, enrollment and quizzes.
+    </p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-sky" href="{% url 'web:dashboard' %}">Go to Dashboard</a>
+      {% else %}
+        <a class="btn btn-sky" href="{% url 'web:login' %}">Login</a>
+        <a class="btn btn-outline" href="{% url 'web:register' %}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">What's inside</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Courses</h3>
+        <p>Browse published courses and enroll in the ones you want to learn.</p>
+      </div>
+      <div class="card">
+        <h3>Lessons</h3>
+        <p>Read the lessons of every course you are enrolled in.</p>
+      </div>
+      <div class="card">
+        <h3>Quizzes</h3>
+        <p>One attempt per quiz, scored by the server, with a review of wrong answers.</p>
+      </div>
+      <div class="card">
+        <h3>Role-based access</h3>
+        <p>Admin, Instructor and Student each see only what they need.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="credit-grid">
+      <div class="card">
+        <h3>Project given by</h3>
+        <p>SANI-IT-CONSULTANT</p>
+        <ul>
+          <li><a href="https://saniitconsultant.com/" target="_blank" rel="noopener noreferrer">Website</a></li>
+          <li><a href="https://www.linkedin.com/company/sani-it-consultant/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Built by</h3>
+        <p>Husnain Mahmood</p>
+        <ul>
+          <li><a href="https://github.com/husnianmahmood" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/husnainmahmood-se/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

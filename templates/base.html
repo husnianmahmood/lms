@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LMS{% endblock %} | Learning Management System</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="top-strip"></div>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="brand" href="{% url 'web:landing' %}">LMS</a>
+      <nav class="nav-links">
+        {% if user.is_authenticated %}
+          <a href="{% url 'web:dashboard' %}">Dashboard</a>
+          <span>{{ user.username }}</span>
+          <form method="post" action="{% url 'web:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Logout</button>
+          </form>
+        {% else %}
+          <a class="btn btn-sky" href="{% url 'web:login' %}">Login</a>
+          <a class="btn btn-primary" href="{% url 'web:register' %}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container">
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Project given by SANI-IT-CONSULTANT:
+        <a href="https://saniitconsultant.com/" target="_blank" rel="noopener noreferrer">Website</a>
+        <a href="https://www.linkedin.com/company/sani-it-consultant/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </p>
+      <p>
+        Built by Husnain Mahmood:
+        <a href="https://github.com/husnianmahmood" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/husnainmahmood-se/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </p>
+      <p>&copy; 2026 Husnain Mahmood &middot; Project mentored by SANI-IT-CONSULTANT</p>
+    </div>
+  </footer>
+</body>
+</html>
