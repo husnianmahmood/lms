@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container error-page">
+    <p class="error-code">403</p>
+    <h1 class="page-title">Access denied</h1>
+    <p>{% if exception %}{{ exception }}{% else %}You do not have permission to view this page.{% endif %}</p>
+    <p>
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'web:course_list' %}">Browse courses</a>
+      {% else %}
+        <a class="btn btn-sky" href="{% url 'web:login' %}">Login</a>
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}

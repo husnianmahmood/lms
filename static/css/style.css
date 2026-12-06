@@ -329,3 +329,8 @@ a.item-title:hover { text-decoration: underline; }
 .review-ok { border-left-color: #7bc58f; }
 .review-wrong { border-left-color: #e08b8b; }
 .badge-bad { background: #fdf0f0; border-color: #e08b8b; }
+
+
+/* ===== 15. Error pages ===== */
+.error-page { text-align: center; padding: 40px 0; }
+.error-code { font-size: 5rem; font-weight: 700; color: var(--sky); margin: 0; line-height: 1; }
