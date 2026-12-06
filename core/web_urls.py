@@ -6,8 +6,8 @@ app_name = "web"
 
 urlpatterns = [
     path("", web_views.landing_view, name="landing"),
-    path("login/", web_views.coming_soon_view, name="login"),
-    path("register/", web_views.coming_soon_view, name="register"),
-    path("logout/", web_views.coming_soon_view, name="logout"),
+    path("login/", web_views.login_view, name="login"),
+    path("register/", web_views.register_view, name="register"),
+    path("logout/", web_views.logout_view, name="logout"),
     path("dashboard/", web_views.coming_soon_view, name="dashboard"),
 ]

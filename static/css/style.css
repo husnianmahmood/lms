@@ -198,3 +198,36 @@ a { color: var(--navy-deep); }
   .hero-name { font-size: 2.2rem; }
   .navbar .container { justify-content: center; }
 }
+
+/* ===== 10. Forms ===== */
+.form-card {
+  max-width: 440px;
+  margin: 50px auto;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 30px;
+}
+.form-card h1 { margin: 0 0 20px; color: var(--navy); font-size: 1.6rem; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--navy); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+.form-group input:focus { outline: 2px solid var(--sky); border-color: var(--sky); }
+
+.errorlist { list-style: none; margin: 6px 0 0; padding: 0; color: #b3261e; font-size: 0.9rem; }
+.form-error-box { background: #fdf0f0; border: 1px solid #e08b8b; border-radius: 10px; padding: 8px 12px; margin-bottom: 16px; }
+.form-error-box .errorlist { margin: 0; }
+.form-help { font-size: 0.85rem; margin-top: 4px; }
+.form-footer { margin-top: 18px; text-align: center; font-size: 0.95rem; }
+.message.info { border-color: var(--sky); background: #eef7fe; }
+.form-help ul { margin: 6px 0 0; padding-left: 18px; }
