@@ -289,3 +289,43 @@ a.item-title:hover { text-decoration: underline; }
   margin-top: 16px;
   max-width: 780px;
 }
+
+
+/* ===== 14. Quizzes ===== */
+.question {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 0 0 16px;
+  max-width: 780px;
+}
+.question legend { font-weight: 600; color: var(--navy); padding: 0 8px; }
+.choice { display: block; padding: 6px 0; cursor: pointer; }
+.choice input { margin-right: 8px; }
+.choices { list-style: none; margin: 8px 0 0; padding: 0; }
+.choices li { padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; border: 1px solid transparent; }
+.choices li.is-correct { background: #eef9f1; border-color: #7bc58f; }
+.choices li.is-wrong { background: #fdf0f0; border-color: #e08b8b; }
+.score-box {
+  display: inline-block;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 10px 28px;
+  margin: 12px 0 24px;
+}
+.review {
+  max-width: 780px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.review h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.05rem; }
+.review-ok { border-left-color: #7bc58f; }
+.review-wrong { border-left-color: #e08b8b; }
+.badge-bad { background: #fdf0f0; border-color: #e08b8b; }

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Result: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'web:course_detail' course.id %}">&larr; Back to {{ course.title }}</a></p>
+
+    <h1 class="page-title">Result: {{ quiz.title }}</h1>
+    <p class="item-meta">Submitted {{ result.submitted_at|date:"d M Y, H:i" }}</p>
+
+    <div class="score-box">{{ result.score }} / {{ result.total }}</div>
+
+    {% for q in result.questions %}
+      <div class="review {% if q.is_correct %}review-ok{% else %}review-wrong{% endif %}">
+        <h3>{{ forloop.counter }}. {{ q.text }}
+          {% if q.is_correct %}<span class="badge badge-ok">Correct</span>{% else %}<span class="badge badge-bad">Wrong</span>{% endif %}
+        </h3>
+        <ul class="choices">
+          {% for o in q.options %}
+            <li {% if o.id == q.correct_option %}class="is-correct"{% elif o.id == q.selected_option %}class="is-wrong"{% endif %}>
+              {{ o.text }}
+              {% if o.id == q.correct_option %}<span class="badge badge-ok">Correct answer</span>{% endif %}
+              {% if o.id == q.selected_option %}<span class="badge">Your answer</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

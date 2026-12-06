@@ -47,6 +47,28 @@
     {% else %}
       <p class="empty">Enroll in this course to read its lessons.</p>
     {% endif %}
+
+
+        <h2>Quizzes</h2>
+    {% if can_read %}
+      {% if quizzes %}
+        <ul class="item-list">
+          {% for quiz in quizzes %}
+            <li class="item">
+              <a class="item-title" href="{% url 'web:quiz_take' quiz.id %}">{{ quiz.title }}</a>
+              <span>
+                {% if not quiz.is_published %}<span class="badge">Draft</span>{% endif %}
+                {% if quiz.id in taken_ids %}<span class="badge badge-ok">Completed</span>{% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No quizzes are available in this course yet.</p>
+      {% endif %}
+    {% else %}
+      <p class="empty">Enroll in this course to see its quizzes.</p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

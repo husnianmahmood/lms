@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'web:course_detail' course.id %}">&larr; Back to {{ course.title }}</a></p>
+
+    <h1 class="page-title">{{ quiz.title }}</h1>
+    {% if not quiz.is_published %}<p><span class="badge">Draft</span></p>{% endif %}
+    {% if quiz.description %}<p>{{ quiz.description|linebreaksbr }}</p>{% endif %}
+
+    {% if not questions %}
+      <p class="empty">This quiz has no questions yet.</p>
+
+    {% elif is_student %}
+      <p class="item-meta">You can take this quiz once. Answer every question, then submit.</p>
+
+      {% if errors %}
+        <div class="form-error-box">
+          <ul class="errorlist">
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% for question in questions %}
+          <fieldset class="question">
+            <legend>{{ forloop.counter }}. {{ question.text }}</legend>
+            {% if submitted and not question.chosen %}
+              <p class="errorlist">Please choose an answer.</p>
+            {% endif %}
+            {% for option in question.options.all %}
+              <label class="choice">
+                <input type="radio" name="q_{{ question.id }}" value="{{ option.id }}"
+                  {% if option.id == question.chosen %}checked{% endif %}>
+                {{ option.text }}
+              </label>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Submit quiz</button>
+      </form>
+
+    {% else %}
+      <p class="item-meta">
+        {% if can_manage %}Preview of the quiz. Correct options are marked.{% else %}Read-only view. Only students can take quizzes.{% endif %}
+      </p>
+      {% for question in questions %}
+        <fieldset class="question">
+          <legend>{{ forloop.counter }}. {{ question.text }}</legend>
+          <ul class="choices">
+            {% for option in question.options.all %}
+              <li {% if can_manage and option.is_correct %}class="is-correct"{% endif %}>
+                {{ option.text }}
+                {% if can_manage and option.is_correct %}<span class="badge badge-ok">Correct</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </fieldset>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

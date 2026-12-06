@@ -15,4 +15,6 @@ urlpatterns = [
     path("courses/<int:pk>/enroll/", web_views.course_enroll_view, name="course_enroll"),
     path("courses/<int:pk>/unenroll/", web_views.course_unenroll_view, name="course_unenroll"),
     path("lessons/<int:pk>/", web_views.lesson_detail_view, name="lesson_detail"),
+    path("quizzes/<int:pk>/", web_views.quiz_take_view, name="quiz_take"),
+    path("quizzes/<int:pk>/result/", web_views.quiz_result_view, name="quiz_result"),
 ]
