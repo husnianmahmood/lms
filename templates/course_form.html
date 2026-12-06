@@ -26,12 +26,6 @@
         {{ form.description.errors }}
       </div>
 
-      <div class="form-check">
-        {{ form.is_published }}
-        <label for="{{ form.is_published.id_for_label }}">Published (visible to students)</label>
-        {{ form.is_published.errors }}
-      </div>
-
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">{% if course %}Save changes{% else %}Create course{% endif %}</button>
         {% if course %}

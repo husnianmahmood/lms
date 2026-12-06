@@ -32,7 +32,7 @@ class RegisterForm(UserCreationForm):
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
-        fields = ("title", "description", "is_published")
+        fields = ("title", "description")
         widgets = {"description": forms.Textarea(attrs={"rows": 6})}
 
 

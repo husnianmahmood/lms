@@ -1,6 +1,6 @@
 from django.urls import reverse
 
-from core.models import Enrollment, Lesson, Option, Question, Quiz
+from core.models import Course, Enrollment, Lesson, Option, Question, Quiz
 
 from .base import BaseAPITestCase
 
@@ -302,3 +302,34 @@ class WebEnrollGateTests(WebTestCase):
         response = self.client.get(reverse("web:course_detail", args=[self.course.id]))
         self.assertContains(response, "Live quiz")
         self.assertContains(response, "Hidden quiz")
+
+
+
+class WebCourseFormTests(WebTestCase):
+    def test_new_course_is_always_a_draft(self):
+        self.web_login(self.owner)
+        self.client.post(
+            reverse("web:course_create"),
+            {"title": "Sneaky", "description": "d", "is_published": "on"},
+        )
+        course = Course.objects.get(title="Sneaky")
+        self.assertFalse(course.is_published)
+
+    def test_edit_form_cannot_publish_a_course(self):
+        self.web_login(self.owner)
+        draft = self.make_course(self.owner, "Mine", False)
+        self.client.post(
+            reverse("web:course_edit", args=[draft.id]),
+            {"title": "Mine", "description": "d", "is_published": "on"},
+        )
+        draft.refresh_from_db()
+        self.assertFalse(draft.is_published)
+
+    def test_edit_form_does_not_unpublish_a_course(self):
+        self.web_login(self.owner)
+        self.client.post(
+            reverse("web:course_edit", args=[self.course.id]),
+            {"title": "Pub", "description": "d"},
+        )
+        self.course.refresh_from_db()
+        self.assertTrue(self.course.is_published)
