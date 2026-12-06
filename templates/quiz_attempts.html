@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Attempts: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'web:quiz_take' quiz.id %}">&larr; Back to {{ quiz.title }}</a></p>
+
+    <h1 class="page-title">Attempts</h1>
+    <p class="item-meta">Quiz: {{ quiz.title }} ({{ course.title }})</p>
+
+    {% if attempts %}
+      <ul class="item-list">
+        {% for attempt in attempts %}
+          <li class="item">
+            <span class="item-title">{{ attempt.student.username }}</span>
+            <span class="item-meta">
+              Score: {{ attempt.score }}/{{ attempt.total }}
+              &middot; {{ attempt.submitted_at|date:"j M Y, H:i" }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No student has taken this quiz yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Delete question{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>Delete question?</h1>
+    <p>You are about to delete this question from <strong>{{ quiz.title }}</strong>:</p>
+    <p><strong>{{ question.text }}</strong></p>
+    <p>Its options will be deleted too.</p>
+    {% if answer_count %}
+      <p>This will also delete <strong>{{ answer_count }}</strong> saved student answer{{ answer_count|pluralize }}. Existing scores stay as they are.</p>
+    {% endif %}
+    <p>This cannot be undone.</p>
+
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-outline-dark" href="{% url 'web:quiz_take' quiz.id %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -7,17 +7,27 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 
-from .models import Attempt, Course, Enrollment, Lesson, Quiz, User
+from .models import Attempt, Course, Enrollment, Lesson, Option, Question, Quiz, User
+
 from .serializers import SubmitAttemptSerializer, attempt_result_data
+
 from .views import (
     can_manage_quizzes,
     can_read_lessons,
     get_visible_quiz,
     visible_courses,
 )
-from .forms import CourseForm, LessonForm, RegisterForm
+
+from .forms import (
+    CourseForm,
+    LessonForm,
+    QuestionCreateForm,
+    QuestionEditForm,
+    QuizForm,
+    RegisterForm,
+)
 
 
 
@@ -403,3 +413,178 @@ def lesson_delete_view(request, pk):
         messages.success(request, "Lesson deleted: " + title + ".")
         return redirect("web:course_detail", pk=course.pk)
     return render(request, "lesson_confirm_delete.html", {"lesson": lesson, "course": course})
+
+
+@login_required
+def quiz_create_view(request, course_pk):
+    course = get_object_or_404(visible_courses(request.user), pk=course_pk)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to add quizzes to this course.")
+
+    form = QuizForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        quiz = form.save(commit=False)
+        quiz.course = course
+        quiz.save()
+        messages.success(request, "Quiz created. It is a draft until you publish it.")
+        return redirect("web:quiz_take", pk=quiz.pk)
+    return render(request, "quiz_form.html", {"form": form, "course": course, "quiz": None})
+
+
+
+@login_required
+def quiz_edit_view(request, pk):
+    quiz, course, can_manage = get_visible_quiz(request.user, pk)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to edit this quiz.")
+
+    form = QuizForm(request.POST or None, instance=quiz)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Quiz updated.")
+        return redirect("web:quiz_take", pk=quiz.pk)
+    return render(request, "quiz_form.html", {"form": form, "course": course, "quiz": quiz})
+
+
+@login_required
+def quiz_delete_view(request, pk):
+    quiz, course, can_manage = get_visible_quiz(request.user, pk)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to delete this quiz.")
+
+    if request.method == "POST":
+        title = quiz.title
+        quiz.delete()
+        messages.success(request, "Quiz deleted: " + title + ".")
+        return redirect("web:course_detail", pk=course.pk)
+    return render(
+        request,
+        "quiz_confirm_delete.html",
+        {"quiz": quiz, "course": course, "attempt_count": quiz.attempts.count()},
+    )
+
+
+
+@login_required
+def question_create_view(request, quiz_pk):
+    quiz, course, can_manage = get_visible_quiz(request.user, quiz_pk)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to add questions to this quiz.")
+
+    last = quiz.questions.order_by("-order").first()
+    initial = {"order": (last.order + 1) if last else 1}
+    form = QuestionCreateForm(request.POST or None, quiz=quiz, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                question = Question.objects.create(
+                    quiz=quiz,
+                    text=form.cleaned_data["text"],
+                    order=form.cleaned_data["order"],
+                )
+                Option.objects.bulk_create(
+                    [Option(question=question, text=t, is_correct=c) for t, c in form.get_options()]
+                )
+        except IntegrityError:
+            form.add_error("order", "Another question in this quiz already uses this order number.")
+        else:
+            messages.success(request, "Question added.")
+            return redirect("web:quiz_take", pk=quiz.pk)
+    return render(request, "question_form.html", {"form": form, "quiz": quiz, "course": course})
+
+
+
+
+
+@login_required
+def question_edit_view(request, pk):
+    question = get_object_or_404(Question, pk=pk)
+    quiz, course, can_manage = get_visible_quiz(request.user, question.quiz_id)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to edit this question.")
+
+    form = QuestionEditForm(request.POST or None, instance=question)
+    if request.method == "POST" and form.is_valid():
+        try:
+            form.save()
+        except IntegrityError:
+            form.add_error("order", "Another question in this quiz already uses this order number.")
+        else:
+            messages.success(request, "Question updated.")
+            return redirect("web:quiz_take", pk=quiz.pk)
+    return render(
+        request,
+        "question_edit_form.html",
+        {
+            "form": form,
+            "question": question,
+            "quiz": quiz,
+            "course": course,
+            "options": question.options.all(),
+        },
+    )
+
+
+@login_required
+def question_delete_view(request, pk):
+    question = get_object_or_404(Question, pk=pk)
+    quiz, course, can_manage = get_visible_quiz(request.user, question.quiz_id)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to delete this question.")
+
+    if request.method == "POST":
+        question.delete()
+        messages.success(request, "Question deleted.")
+        return redirect("web:quiz_take", pk=quiz.pk)
+    return render(
+        request,
+        "question_confirm_delete.html",
+        {
+            "question": question,
+            "quiz": quiz,
+            "course": course,
+            "answer_count": question.answers.count(),
+        },
+    )
+
+
+
+
+@login_required
+@require_POST
+def course_set_published_view(request, pk, publish):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to change this course.")
+
+    course.is_published = publish
+    course.save(update_fields=["is_published"])
+    messages.success(request, "Course published." if publish else "Course unpublished.")
+    return redirect("web:course_detail", pk=course.pk)
+
+
+@login_required
+@require_POST
+def quiz_set_published_view(request, pk, publish):
+    quiz, course, can_manage = get_visible_quiz(request.user, pk)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to change this quiz.")
+
+    quiz.is_published = publish
+    quiz.save(update_fields=["is_published"])
+    messages.success(request, "Quiz published." if publish else "Quiz unpublished.")
+    return redirect("web:quiz_take", pk=quiz.pk)
+
+
+@login_required
+def quiz_attempts_view(request, pk):
+    quiz, course, can_manage = get_visible_quiz(request.user, pk)
+    if not can_manage:
+        raise PermissionDenied("You do not have permission to view attempts.")
+
+    attempts = quiz.attempts.select_related("student")
+    return render(
+        request,
+        "quiz_attempts.html",
+        {"quiz": quiz, "course": course, "attempts": attempts},
+    )

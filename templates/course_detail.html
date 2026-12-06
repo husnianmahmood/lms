@@ -19,6 +19,17 @@
         <a class="btn btn-primary btn-small" href="{% url 'web:course_edit' course.id %}">Edit course</a>
         <a class="btn btn-danger btn-small" href="{% url 'web:course_delete' course.id %}">Delete course</a>
       </p>
+            {% if course.is_published %}
+        <form method="post" action="{% url 'web:course_unpublish' course.id %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-dark btn-small">Unpublish course</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'web:course_publish' course.id %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sky btn-small">Publish course</button>
+        </form>
+      {% endif %}
     {% endif %}
 
     {% if is_student %}
@@ -58,7 +69,10 @@
     {% endif %}
 
 
-        <h2>Quizzes</h2>
+    <h2>Quizzes</h2>
+    {% if can_edit %}
+      <p><a class="btn btn-sky btn-small" href="{% url 'web:quiz_create' course.id %}">Add quiz</a></p>
+    {% endif %}
     {% if can_read %}
       {% if quizzes %}
         <ul class="item-list">

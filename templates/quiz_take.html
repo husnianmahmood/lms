@@ -10,6 +10,26 @@
     <h1 class="page-title">{{ quiz.title }}</h1>
     {% if not quiz.is_published %}<p><span class="badge">Draft</span></p>{% endif %}
     {% if quiz.description %}<p>{{ quiz.description|linebreaksbr }}</p>{% endif %}
+        {% if can_manage %}
+      <p>
+        <a class="btn btn-primary btn-small" href="{% url 'web:quiz_edit' quiz.id %}">Edit quiz</a>
+        <a class="btn btn-danger btn-small" href="{% url 'web:quiz_delete' quiz.id %}">Delete quiz</a>
+        <a class="btn btn-sky btn-small" href="{% url 'web:question_create' quiz.id %}">Add question</a>
+        <a class="btn btn-outline-dark btn-small" href="{% url 'web:quiz_attempts' quiz.id %}">Attempts</a>
+      </p>
+
+            {% if quiz.is_published %}
+        <form method="post" action="{% url 'web:quiz_unpublish' quiz.id %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-dark btn-small">Unpublish quiz</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'web:quiz_publish' quiz.id %}" class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sky btn-small">Publish quiz</button>
+        </form>
+      {% endif %}
+    {% endif %}
 
     {% if not questions %}
       <p class="empty">This quiz has no questions yet.</p>
@@ -56,10 +76,15 @@
             {% for option in question.options.all %}
               <li {% if can_manage and option.is_correct %}class="is-correct"{% endif %}>
                 {{ option.text }}
-                {% if can_manage and option.is_correct %}<span class="badge badge-ok">Correct</span>{% endif %}
-              </li>
+                {% if can_manage and option.is_correct %}<span class="badge badge-ok">Correct</span>{% endif %}              </li>
             {% endfor %}
           </ul>
+          {% if can_manage %}
+            <p>
+              <a class="btn btn-primary btn-small" href="{% url 'web:question_edit' question.id %}">Edit</a>
+              <a class="btn btn-danger btn-small" href="{% url 'web:question_delete' question.id %}">Delete</a>
+            </p>
+          {% endif %}
         </fieldset>
       {% endfor %}
     {% endif %}

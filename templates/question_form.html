@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}New question{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>New question</h1>
+    <p class="item-meta">Quiz: {{ quiz.title }}</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.text.id_for_label }}">Question</label>
+        {{ form.text }}
+        {{ form.text.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.order.id_for_label }}">Order</label>
+        {{ form.order }}
+        {{ form.order.errors }}
+        <div class="form-help">Must be unique within this quiz.</div>
+      </div>
+
+      <p class="form-help">Fill in at least 2 options and select the correct one.</p>
+      {{ form.correct.errors }}
+      {% for number, field in form.option_rows %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">Option {{ number }}</label>
+          {{ field }}
+          {{ field.errors }}
+          <label class="choice">
+            <input type="radio" name="correct" value="{{ number }}"
+              {% if form.correct.value == number|stringformat:"s" %}checked{% endif %}>
+            This is the correct answer
+          </label>
+        </div>
+      {% endfor %}
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add question</button>
+        <a class="btn btn-outline-dark" href="{% url 'web:quiz_take' quiz.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

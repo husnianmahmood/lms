@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Edit question{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>Edit question</h1>
+    <p class="item-meta">Quiz: {{ quiz.title }}</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.text.id_for_label }}">Question</label>
+        {{ form.text }}
+        {{ form.text.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.order.id_for_label }}">Order</label>
+        {{ form.order }}
+        {{ form.order.errors }}
+        <div class="form-help">Must be unique within this quiz.</div>
+      </div>
+
+      <p class="form-help">Options cannot be changed here. Use the admin site to edit them.</p>
+      <ul class="choices">
+        {% for option in options %}
+          <li {% if option.is_correct %}class="is-correct"{% endif %}>
+            {{ option.text }}
+            {% if option.is_correct %}<span class="badge badge-ok">Correct</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-dark" href="{% url 'web:quiz_take' quiz.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
