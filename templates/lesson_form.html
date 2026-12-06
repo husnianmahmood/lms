@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{% if lesson %}Edit lesson{% else %}New lesson{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>{% if lesson %}Edit lesson{% else %}New lesson{% endif %}</h1>
+    <p class="item-meta">Course: {{ course.title }}</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.order.id_for_label }}">Order</label>
+        {{ form.order }}
+        {{ form.order.errors }}
+        <div class="form-help">Must be unique within this course. Lessons are listed in this order.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.content.id_for_label }}">Content</label>
+        {{ form.content }}
+        {{ form.content.errors }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% if lesson %}Save changes{% else %}Add lesson{% endif %}</button>
+        <a class="btn btn-outline-dark" href="{% if lesson %}{% url 'web:lesson_detail' lesson.id %}{% else %}{% url 'web:course_detail' course.id %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

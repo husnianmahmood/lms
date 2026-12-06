@@ -5,7 +5,6 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from .forms import RegisterForm
 from django.contrib.auth.decorators import login_required
 
 from django.db import IntegrityError
@@ -18,6 +17,15 @@ from .views import (
     get_visible_quiz,
     visible_courses,
 )
+from .forms import CourseForm, LessonForm, RegisterForm
+
+
+
+def can_edit_course(user, course):
+    # Same write rule as CoursePermission: admin, or the owning instructor.
+    if user.role == "admin":
+        return True
+    return user.role == "instructor" and course.instructor_id == user.id
 
 
 def landing_view(request):
@@ -113,6 +121,7 @@ def course_detail_view(request, pk):
         student=request.user, course=course
     ).exists()
     can_read = can_read_lessons(request.user, course)
+    can_edit = can_edit_course(request.user, course)
     lessons = course.lessons.all() if can_read else []
 
     quizzes = []
@@ -139,6 +148,7 @@ def course_detail_view(request, pk):
             "lessons": lessons,
             "quizzes": quizzes,
             "taken_ids": taken_ids,
+            "can_edit": can_edit,
         },
     )
 
@@ -180,7 +190,11 @@ def lesson_detail_view(request, pk):
     course = get_object_or_404(visible_courses(request.user), pk=lesson.course_id)
     if not can_read_lessons(request.user, course):
         raise PermissionDenied("Enroll in this course to read its lessons.")
-    return render(request, "lesson_detail.html", {"lesson": lesson, "course": course})
+    return render(request, "lesson_detail.html", {
+            "lesson": lesson,
+            "course": course,
+            "can_edit": can_edit_course(request.user, course),
+        },)
 
 
 
@@ -285,3 +299,107 @@ def quiz_result_view(request, pk):
     )
 
 
+
+@login_required
+def course_create_view(request):
+    if request.user.role not in ("admin", "instructor"):
+        raise PermissionDenied("Only instructors and admins can create courses.")
+    form = CourseForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        course = form.save(commit=False)
+        course.instructor = request.user
+        course.save()
+        messages.success(request, "Course created.")
+        return redirect("web:course_detail", pk=course.pk)
+    return render(request, "course_form.html", {"form": form, "course": None})
+
+
+@login_required
+def course_edit_view(request, pk):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to edit this course.")
+    form = CourseForm(request.POST or None, instance=course)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Course updated.")
+        return redirect("web:course_detail", pk=course.pk)
+    return render(request, "course_form.html", {"form": form, "course": course})
+
+
+@login_required
+def course_delete_view(request, pk):
+    course = get_object_or_404(visible_courses(request.user), pk=pk)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to delete this course.")
+    if request.method == "POST":
+        title = course.title
+        course.delete()
+        messages.success(request, "Course deleted: " + title + ".")
+        return redirect("web:course_list")
+    return render(
+        request,
+        "course_confirm_delete.html",
+        {
+            "course": course,
+            "lessons_count": course.lessons.count(),
+            "quizzes_count": course.quizzes.count(),
+            "enrollments_count": Enrollment.objects.filter(course=course).count(),
+        },
+    )
+
+
+@login_required
+def lesson_create_view(request, course_pk):
+    course = get_object_or_404(visible_courses(request.user), pk=course_pk)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to add lessons to this course.")
+
+    last = course.lessons.order_by("-order").first()
+    initial = {"order": (last.order + 1) if last else 1}
+    form = LessonForm(request.POST or None, course=course, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        lesson = form.save(commit=False)
+        lesson.course = course
+        try:
+            lesson.save()
+        except IntegrityError:
+            form.add_error("order", "Another lesson in this course already uses this order number.")
+        else:
+            messages.success(request, "Lesson added.")
+            return redirect("web:course_detail", pk=course.pk)
+    return render(request, "lesson_form.html", {"form": form, "course": course, "lesson": None})
+
+
+@login_required
+def lesson_edit_view(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    course = get_object_or_404(visible_courses(request.user), pk=lesson.course_id)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to edit this lesson.")
+
+    form = LessonForm(request.POST or None, instance=lesson, course=course)
+    if request.method == "POST" and form.is_valid():
+        try:
+            form.save()
+        except IntegrityError:
+            form.add_error("order", "Another lesson in this course already uses this order number.")
+        else:
+            messages.success(request, "Lesson updated.")
+            return redirect("web:lesson_detail", pk=lesson.pk)
+    return render(request, "lesson_form.html", {"form": form, "course": course, "lesson": lesson})
+
+
+@login_required
+def lesson_delete_view(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    course = get_object_or_404(visible_courses(request.user), pk=lesson.course_id)
+    if not can_edit_course(request.user, course):
+        raise PermissionDenied("You do not have permission to delete this lesson.")
+
+    if request.method == "POST":
+        title = lesson.title
+        lesson.delete()
+        messages.success(request, "Lesson deleted: " + title + ".")
+        return redirect("web:course_detail", pk=course.pk)
+    return render(request, "lesson_confirm_delete.html", {"lesson": lesson, "course": course})

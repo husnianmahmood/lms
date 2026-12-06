@@ -9,6 +9,12 @@
 
     <h1 class="page-title">{{ lesson.title }}</h1>
     <p class="item-meta">Lesson {{ lesson.order }} &middot; {{ course.title }}</p>
+        {% if can_edit %}
+      <p>
+        <a class="btn btn-primary btn-small" href="{% url 'web:lesson_edit' lesson.id %}">Edit lesson</a>
+        <a class="btn btn-danger btn-small" href="{% url 'web:lesson_delete' lesson.id %}">Delete lesson</a>
+      </p>
+    {% endif %}
 
     <div class="lesson-content">
       {% if lesson.content %}

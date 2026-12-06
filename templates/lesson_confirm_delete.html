@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Delete lesson{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>Delete lesson?</h1>
+    <p>You are about to delete <strong>{{ lesson.title }}</strong> from <strong>{{ course.title }}</strong>. This cannot be undone.</p>
+
+    <form method="post" class="form-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a class="btn btn-outline-dark" href="{% url 'web:lesson_detail' lesson.id %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

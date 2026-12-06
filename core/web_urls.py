@@ -17,4 +17,10 @@ urlpatterns = [
     path("lessons/<int:pk>/", web_views.lesson_detail_view, name="lesson_detail"),
     path("quizzes/<int:pk>/", web_views.quiz_take_view, name="quiz_take"),
     path("quizzes/<int:pk>/result/", web_views.quiz_result_view, name="quiz_result"),
+    path("manage/courses/new/", web_views.course_create_view, name="course_create"),
+    path("manage/courses/<int:pk>/edit/", web_views.course_edit_view, name="course_edit"),
+    path("manage/courses/<int:pk>/delete/", web_views.course_delete_view, name="course_delete"),
+    path("manage/courses/<int:course_pk>/lessons/new/", web_views.lesson_create_view, name="lesson_create"),
+    path("manage/lessons/<int:pk>/edit/", web_views.lesson_edit_view, name="lesson_edit"),
+    path("manage/lessons/<int:pk>/delete/", web_views.lesson_delete_view, name="lesson_delete"),
 ]

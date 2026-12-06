@@ -14,6 +14,12 @@
     </p>
 
     <p>{{ course.description|linebreaksbr }}</p>
+        {% if can_edit %}
+      <p>
+        <a class="btn btn-primary btn-small" href="{% url 'web:course_edit' course.id %}">Edit course</a>
+        <a class="btn btn-danger btn-small" href="{% url 'web:course_delete' course.id %}">Delete course</a>
+      </p>
+    {% endif %}
 
     {% if is_student %}
       {% if is_enrolled %}
@@ -31,6 +37,9 @@
     {% endif %}
 
         <h2>Lessons</h2>
+            {% if can_edit %}
+      <p><a class="btn btn-sky btn-small" href="{% url 'web:lesson_create' course.id %}">Add lesson</a></p>
+    {% endif %}
     {% if can_read %}
       {% if lessons %}
         <ol class="item-list lesson-list">
