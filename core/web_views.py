@@ -6,6 +6,10 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .forms import RegisterForm
+from django.contrib.auth.decorators import login_required
+
+from .models import Course, Enrollment, Quiz, User
+from .views import visible_courses
 
 
 def landing_view(request):
@@ -51,6 +55,27 @@ def register_view(request):
     return render(request, "register.html", {"form": form})
 
 
-def coming_soon_view(request):
-    # TEMPORARY placeholder for pages not built yet.
-    return HttpResponse("This page is coming in a later step.")
+@login_required
+def dashboard_view(request):
+    user = request.user
+    context = {}
+
+    if user.role == "student":
+        context["enrollments"] = (
+            Enrollment.objects.filter(student=user)
+            .select_related("course")
+            .order_by("-enrolled_at")
+        )
+    elif user.role == "instructor":
+        context["courses"] = visible_courses(user).filter(instructor=user)
+    else:
+        context["stats"] = {
+            "students": User.objects.filter(role="student").count(),
+            "instructors": User.objects.filter(role="instructor").count(),
+            "courses": Course.objects.count(),
+            "published": Course.objects.filter(is_published=True).count(),
+            "enrollments": Enrollment.objects.count(),
+            "quizzes": Quiz.objects.count(),
+        }
+
+    return render(request, "dashboard.html", context)

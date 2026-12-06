@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 class="page-title">Dashboard</h1>
+    <p>Signed in as <strong>{{ user.username }}</strong> ({{ user.role }}).</p>
+
+    {% if user.role == "student" %}
+      <h2>My enrolled courses</h2>
+      {% if enrollments %}
+        <ul class="item-list">
+          {% for enrollment in enrollments %}
+            <li class="item">
+              <span class="item-title">{{ enrollment.course.title }}</span>
+              <span class="item-meta">Enrolled {{ enrollment.enrolled_at|date:"d M Y" }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">You are not enrolled in any course yet.</p>
+      {% endif %}
+
+    {% elif user.role == "instructor" %}
+      <h2>My courses</h2>
+      {% if courses %}
+        <ul class="item-list">
+          {% for course in courses %}
+            <li class="item">
+              <span class="item-title">{{ course.title }}</span>
+              {% if course.is_published %}
+                <span class="badge badge-ok">Published</span>
+              {% else %}
+                <span class="badge">Draft</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">You do not own any course yet.</p>
+      {% endif %}
+
+    {% else %}
+      <h2>Overview</h2>
+      <div class="cards">
+        <div class="card"><h3>{{ stats.students }}</h3><p>Students</p></div>
+        <div class="card"><h3>{{ stats.instructors }}</h3><p>Instructors</p></div>
+        <div class="card"><h3>{{ stats.courses }}</h3><p>Courses ({{ stats.published }} published)</p></div>
+        <div class="card"><h3>{{ stats.enrollments }}</h3><p>Enrollments</p></div>
+        <div class="card"><h3>{{ stats.quizzes }}</h3><p>Quizzes</p></div>
+      </div>
+      <p style="margin-top: 24px;">
+        <a class="btn btn-primary" href="{% url 'admin:index' %}">Open Django admin</a>
+      </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

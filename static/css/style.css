@@ -231,3 +231,39 @@ a { color: var(--navy-deep); }
 .form-footer { margin-top: 18px; text-align: center; font-size: 0.95rem; }
 .message.info { border-color: var(--sky); background: #eef7fe; }
 .form-help ul { margin: 6px 0 0; padding-left: 18px; }
+
+
+
+/* ===== 11. Dashboard and lists ===== */
+.page-title { color: var(--navy); margin: 0 0 8px; }
+.item-list { list-style: none; margin: 16px 0; padding: 0; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+.item-title { font-weight: 600; color: var(--navy); }
+.item-meta { font-size: 0.9rem; }
+.badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.badge-ok { background: #eef9f1; border-color: #7bc58f; }
+.empty {
+  background: var(--bg-soft);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}

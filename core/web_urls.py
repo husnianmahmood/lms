@@ -9,5 +9,5 @@ urlpatterns = [
     path("login/", web_views.login_view, name="login"),
     path("register/", web_views.register_view, name="register"),
     path("logout/", web_views.logout_view, name="logout"),
-    path("dashboard/", web_views.coming_soon_view, name="dashboard"),
+        path("dashboard/", web_views.dashboard_view, name="dashboard"),
 ]
