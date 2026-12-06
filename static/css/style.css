@@ -334,3 +334,18 @@ a.item-title:hover { text-decoration: underline; }
 /* ===== 15. Error pages ===== */
 .error-page { text-align: center; padding: 40px 0; }
 .error-code { font-size: 5rem; font-weight: 700; color: var(--sky); margin: 0; line-height: 1; }
+
+/* ===== 16. Manage forms ===== */
+.btn-outline-dark { background: transparent; color: var(--navy); border-color: var(--navy); }
+.btn-outline-dark:hover { background: var(--navy); color: var(--white); }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.form-check { margin-bottom: 16px; }
+.form-check input { width: auto; margin-right: 8px; }
+.form-check label { font-weight: 600; color: var(--navy); }
+.danger-box {
+  background: #fdf0f0;
+  border: 1px solid #e08b8b;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 16px 0;
+} 

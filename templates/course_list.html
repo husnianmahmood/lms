@@ -6,6 +6,9 @@
 <section class="section">
   <div class="container">
     <h1 class="page-title">Courses</h1>
+      {% if user.role == "admin" or user.role == "instructor" %}
+      <p><a class="btn btn-sky" href="{% url 'web:course_create' %}">New course</a></p>
+    {% endif %}
 
     {% if courses %}
       <div class="cards">

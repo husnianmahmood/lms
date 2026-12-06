@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{% if course %}Edit course{% else %}New course{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card">
+    <h1>{% if course %}Edit course{% else %}New course{% endif %}</h1>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-error-box">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+      </div>
+
+      <div class="form-check">
+        {{ form.is_published }}
+        <label for="{{ form.is_published.id_for_label }}">Published (visible to students)</label>
+        {{ form.is_published.errors }}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{% if course %}Save changes{% else %}Create course{% endif %}</button>
+        {% if course %}
+          <a class="btn btn-outline-dark" href="{% url 'web:course_detail' course.id %}">Cancel</a>
+        {% else %}
+          <a class="btn btn-outline-dark" href="{% url 'web:course_list' %}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
