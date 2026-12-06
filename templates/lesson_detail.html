@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'web:course_detail' course.id %}">&larr; Back to {{ course.title }}</a></p>
+
+    <h1 class="page-title">{{ lesson.title }}</h1>
+    <p class="item-meta">Lesson {{ lesson.order }} &middot; {{ course.title }}</p>
+
+    <div class="lesson-content">
+      {% if lesson.content %}
+        {{ lesson.content|linebreaks }}
+      {% else %}
+        <p class="empty">This lesson has no content yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

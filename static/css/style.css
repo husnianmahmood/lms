@@ -278,3 +278,14 @@ a { color: var(--navy-deep); }
 .inline-form { display: inline; margin: 0; }
 .item-title { text-decoration: none; }
 a.item-title:hover { text-decoration: underline; }
+
+/* ===== 13. Lessons ===== */
+.lesson-list { padding-left: 0; }
+.lesson-content {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 16px;
+  max-width: 780px;
+}

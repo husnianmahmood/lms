@@ -29,6 +29,24 @@
         </form>
       {% endif %}
     {% endif %}
+
+        <h2>Lessons</h2>
+    {% if can_read %}
+      {% if lessons %}
+        <ol class="item-list lesson-list">
+          {% for lesson in lessons %}
+            <li class="item">
+              <a class="item-title" href="{% url 'web:lesson_detail' lesson.id %}">{{ lesson.title }}</a>
+              <span class="item-meta">Lesson {{ lesson.order }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty">No lessons have been added to this course yet.</p>
+      {% endif %}
+    {% else %}
+      <p class="empty">Enroll in this course to read its lessons.</p>
+    {% endif %}
   </div>
 </section>
 {% endblock %}

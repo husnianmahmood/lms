@@ -3,14 +3,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
-from django.http import HttpResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .forms import RegisterForm
 from django.contrib.auth.decorators import login_required
 
-from .models import Course, Enrollment, Quiz, User
-from .views import visible_courses
+from .models import Course, Enrollment, Lesson, Quiz, User
+from .views import can_read_lessons, visible_courses
 
 
 def landing_view(request):
@@ -98,7 +97,6 @@ def course_list_view(request):
         {"courses": courses, "enrolled_ids": enrolled_ids},
     )
 
-
 @login_required
 def course_detail_view(request, pk):
     course = get_object_or_404(visible_courses(request.user), pk=pk)
@@ -106,10 +104,18 @@ def course_detail_view(request, pk):
     is_enrolled = is_student and Enrollment.objects.filter(
         student=request.user, course=course
     ).exists()
+    can_read = can_read_lessons(request.user, course)
+    lessons = course.lessons.all() if can_read else []
     return render(
         request,
         "course_detail.html",
-        {"course": course, "is_student": is_student, "is_enrolled": is_enrolled},
+        {
+            "course": course,
+            "is_student": is_student,
+            "is_enrolled": is_enrolled,
+            "can_read": can_read,
+            "lessons": lessons,
+        },
     )
 
 
@@ -143,3 +149,11 @@ def course_unenroll_view(request, pk):
     else:
         messages.info(request, "You were not enrolled in this course.")
     return redirect("web:course_detail", pk=course.pk)
+
+@login_required
+def lesson_detail_view(request, pk):
+    lesson = get_object_or_404(Lesson, pk=pk)
+    course = get_object_or_404(visible_courses(request.user), pk=lesson.course_id)
+    if not can_read_lessons(request.user, course):
+        raise PermissionDenied("Enroll in this course to read its lessons.")
+    return render(request, "lesson_detail.html", {"lesson": lesson, "course": course})
